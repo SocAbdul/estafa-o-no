@@ -1,0 +1,17 @@
+const assert=require("assert");const {analyze}=require("../assets/analyzer.js");
+let r=analyze({text:"Correos: pague 2,99€ de gastos de aduana hoy mismo https://correos-entrega.top/pagar",channel:"sms"});
+assert(r.level==="high"&&r.score>=55,"correos scam high: "+r.score);
+assert(r.signals.some(s=>s.id==="lookalike_domain"));
+r=analyze({text:"DGT multa ultimo aviso pague ahora https://dgt-multas.xyz",channel:"sms"});
+assert(r.level==="high","dgt high "+r.score);
+r=analyze({text:"Hola mama, soy yo. Se me ha roto el movil, este es mi nuevo numero. Hazme un Bizum urgente, no se lo digas a nadie",channel:"whatsapp"});
+assert(r.score>=55,"family scam "+r.score+" "+JSON.stringify(r.signals));
+r=analyze({text:"Hola, tu reserva del libro esta disponible en la biblioteca hasta el viernes.",channel:"sms"});
+assert(r.level==="minimal"&&r.score<10,"normal minimal "+r.score);
+r=analyze({text:"Tu paquete llega mañana. Sigue tu envio en https://www.correos.es/es/es/herramientas/localizador",channel:"sms"});
+assert(!r.signals.some(s=>s.id==="lookalike_domain"||s.id==="brand_unofficial_link"),"official correos not flagged lookalike");
+assert(r.score<28,"official low "+r.score);
+r=analyze({text:"BBVA escribe el codigo de verificacion https://bit.ly/abc",channel:"sms",enteredData:true});
+assert(r.signals.some(s=>s.id==="asks_code")&&r.signals.some(s=>s.id==="shortener"));
+assert(r.score<=100);
+console.log("All analyzer tests passed (6 cases).");

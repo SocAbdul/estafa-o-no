@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Estafa o no? — Comprobador local de mensajes sospechosos</title>
+<meta name="description" content="Pega un SMS, WhatsApp o correo sospechoso y mira las señales de estafa. Todo se analiza en tu móvil: nada se sube. CA/ES/EN, gratis, sin registro.">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--ink:#f4f7fb;--mut:#a9b7cc;--acc:#ffb020;--red:#ff5a5a;--amber:#ffb020;--green:#35d07f;--line:#26334d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+body.big{font-size:20px}
+.wrap{max-width:920px;margin:auto;padding:20px 16px 60px}
+header{text-align:center;padding:26px 0 8px}
+h1{font-size:clamp(34px,7vw,56px);margin:0;line-height:1.05}
+h1 .q{color:var(--acc)}
+.sub{color:var(--mut);font-size:18px;max-width:640px;margin:12px auto}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;margin:4px;color:var(--mut);font-size:14px}
+.pill b{color:var(--green)}
+.langs button,.btn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:16px;cursor:pointer}
+.langs button.on{background:var(--acc);color:#111;font-weight:700;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+label{display:block;font-weight:700;margin:14px 0 6px}
+textarea,input,select{width:100%;background:#0d1626;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:17px}
+textarea{min-height:130px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-weight:400}
+.check input{width:auto;margin-top:4px;transform:scale(1.4)}
+.cta{width:100%;background:var(--acc);color:#111;font-weight:800;font-size:21px;border:0;border-radius:14px;padding:17px;cursor:pointer;margin-top:16px}
+.examples button{margin:4px}
+#result{display:none}
+.meter{height:22px;background:#0d1626;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;width:0;transition:width .6s}
+.level{font-size:clamp(24px,5vw,34px);font-weight:800;margin:6px 0}
+.sig{border-left:5px solid var(--amber);background:#0d1626;border-radius:10px;padding:12px 14px;margin:10px 0}
+.sig b{color:var(--acc)}
+ol li,ul li{margin:7px 0}
+a{color:#7cc4ff}
+.foot{color:var(--mut);font-size:14px;text-align:center}
+.kbd{background:#0d1626;border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+</style></head><body><div class="wrap">
+<header>
+<div class="langs" role="group" aria-label="Idioma">
+<button data-lang="ca">Català</button><button data-lang="es" class="on">Español</button><button data-lang="en">English</button>
+<button id="bigBtn" type="button">A+</button></div>
+<h1><span data-i="title">¿Estafa</span> <span class="q" data-i="title2">o no?</span></h1>
+<p class="sub" data-i="sub">Pega ese SMS, WhatsApp o correo que te huele mal. Te enseñamos las señales de estafa, una por una, y qué hacer ahora.</p>
+<div><span class="pill"><b>🔒 100% local</b> · <span data-i="p1">nada se sube a internet</span></span>
+<span class="pill" data-i="p2">Sin registro · Gratis</span><span class="pill">CA · ES · EN</span></div>
+</header>
+
+<section class="card">
+<h2 data-i="try">Pruébalo en 30 segundos</h2>
+<p data-i="trySub">Toca un ejemplo (inventado, basado en estafas reales) o pega tu mensaje:</p>
+<div class="examples">
+<button class="btn" data-ex="correos">📦 Correos</button>
+<button class="btn" data-ex="dgt">🚗 DGT</button>
+<button class="btn" data-ex="banco">🏦 Banco</button>
+<button class="btn" data-ex="hijo">👨‍👩‍👦 «Mamá, soy yo»</button>
+<button class="btn" data-ex="hacienda">🧾 Hacienda</button>
+<button class="btn" data-ex="ok">✅ Mensaje normal</button>
+</div>
+<label for="msg" data-i="msgLabel">El mensaje sospechoso</label>
+<textarea id="msg" placeholder="Pega aquí el mensaje completo, con su enlace si lo tiene…"></textarea>
+<div class="row">
+<div><label for="sender" data-i="senderLabel">¿Quién lo envía? (número o correo, si lo sabes)</label>
+<input id="sender" placeholder="+34 6xx xxx xxx / nombre"></div>
+<div><label for="channel" data-i="channelLabel">¿Por dónde llegó?</label>
+<select id="channel"><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="other">Otro / Other</option></select></div>
+</div>
+<label class="check"><input type="checkbox" id="clicked"><span data-i="c1">Ya pulsé el enlace</span></label>
+<label class="check"><input type="checkbox" id="entered"><span data-i="c2">Ya escribí datos, claves o un código</span></label>
+<label class="check"><input type="checkbox" id="paid"><span data-i="c3">Ya pagué o hice una transferencia/Bizum</span></label>
+<button class="cta" id="go" data-i="go">🔍 Comprobar el mensaje</button>
+<p class="foot" data-i="privacy">🔒 Privacidad de verdad: el análisis ocurre solo en tu navegador. No enviamos, guardamos ni vemos tu mensaje. Puedes probarlo en modo avión.</p>
+</section>
+
+<section class="card" id="result" aria-live="polite">
+<div class="level" id="level"></div>
+<div class="meter"><i id="bar"></i></div>
+<p id="scoreLine"></p>
+<h3 data-i="signalsH">Señales que hemos visto</h3>
+<div id="signals"></div>
+<h3 data-i="doH">Qué hacer ahora</h3>
+<ol id="actions"></ol>
+<button class="btn" id="copyBtn" data-i="copy">📋 Copiar resumen para enviar a un familiar</button>
+<p id="copied" class="foot"></p>
+</section>
+
+<section class="card">
+<h2 data-i="rulesH">Las 5 reglas que paran casi todas las estafas</h2>
+<ol id="rules"></ol>
+<h3 data-i="helpH">Ayuda oficial y gratuita</h3>
+<ul>
+<li><b>INCIBE — Tu Ayuda en Ciberseguridad: <a href="tel:017">017</a></b> · WhatsApp <b>900 116 117</b> · Telegram <b>@INCIBE017</b> · 8:00–23:00 todos los días. Gratuito y confidencial; asesora, no es canal de denuncia.</li>
+<li data-i="help2">Si diste tarjeta/claves o pagaste: llama YA a tu banco por el número oficial de tu tarjeta o su app, pide bloquear y cambiar claves.</li>
+<li data-i="help3">Si perdiste dinero: denuncia en Mossos d'Esquadra / Policía Nacional / Guardia Civil y guarda capturas del mensaje.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2 data-i="honestH">Honestidad</h2>
+<p data-i="honest">Esto no es un veredicto mágico: es un detector de señales conocidas (enlaces falsos, urgencia, petición de códigos o pagos…). Si no ve señales, no significa «seguro al 100%»: verifica siempre por el canal oficial. Ya existen ayudas oficiales (INCIBE 017, verificador de Correos, asistente de la Agència de Ciberseguretat de Catalunya); la capa de esta herramienta es analizar sin subir tu mensaje, en lenguaje simple y en CA/ES/EN, para personas mayores, migrantes y familias.</p>
+<p><a href="https://github.com/SocAbdul/estafa-o-no">GitHub — código abierto (MIT)</a> · <span data-i="madeBy">Hecho por Abdullah Fasih, Barcelona.</span></p>
+</section>
+<p class="foot">¿Estafa o no? v1.0 · 2027-01-01 · <span data-i="foot">Sin registro · Sin subir datos · Código abierto</span></p>
+</div>
+<script src="assets/analyzer.js"></script>
+<script>
+var I18N={
+es:{title:"¿Estafa",title2:"o no?",sub:"Pega ese SMS, WhatsApp o correo que te huele mal. Te enseñamos las señales de estafa, una por una, y qué hacer ahora.",p1:"nada se sube a internet",p2:"Sin registro · Gratis",try:"Pruébalo en 30 segundos",trySub:"Toca un ejemplo (inventado, basado en estafas reales) o pega tu mensaje:",msgLabel:"El mensaje sospechoso",senderLabel:"¿Quién lo envía? (número o correo, si lo sabes)",channelLabel:"¿Por dónde llegó?",c1:"Ya pulsé el enlace",c2:"Ya escribí datos, claves o un código",c3:"Ya pagué o hice una transferencia/Bizum",go:"🔍 Comprobar el mensaje",privacy:"🔒 Privacidad de verdad: el análisis ocurre solo en tu navegador. No enviamos, guardamos ni vemos tu mensaje. Puedes probarlo en modo avión.",signalsH:"Señales que hemos visto",doH:"Qué hacer ahora",copy:"📋 Copiar resumen para enviar a un familiar",rulesH:"Las 5 reglas que paran casi todas las estafas",helpH:"Ayuda oficial y gratuita",help2:"Si diste tarjeta/claves o pagaste: llama YA a tu banco por el número oficial de tu tarjeta o su app, pide bloquear y cambiar claves.",help3:"Si perdiste dinero: denuncia en Mossos d'Esquadra / Policía Nacional / Guardia Civil y guarda capturas del mensaje.",honestH:"Honestidad",honest:"Esto no es un veredicto mágico: es un detector de señales conocidas (enlaces falsos, urgencia, petición de códigos o pagos…). Si no ve señales, no significa «seguro al 100%»: verifica siempre por el canal oficial. Ya existen ayudas oficiales (INCIBE 017, verificador de Correos, asistente de la Agència de Ciberseguretat de Catalunya); la capa de esta herramienta es analizar sin subir tu mensaje, en lenguaje simple y en CA/ES/EN, para personas mayores, migrantes y familias.",madeBy:"Hecho por Abdullah Fasih, Barcelona.",foot:"Sin registro · Sin subir datos · Código abierto",
+levels:{high:"🚨 Muy probablemente ESTAFA",medium:"⚠️ Sospechoso: no sigas sin verificar",low:"🟡 Pocas señales, pero verifica igual",minimal:"🟢 Sin señales claras detectadas"},
+score:function(s){return "Riesgo estimado: "+s+"/100 según las señales del texto. No es una certeza: es una alarma para parar y verificar."},
+noSig:"No hemos visto señales conocidas en este texto. Aun así, si te piden dinero, códigos o datos, para y verifica por el canal oficial.",
+actions:["NO pulses el enlace ni llames al número del mensaje.","Entra tú escribiendo la web oficial (correos.es, dgt.es, sede.agenciatributaria.gob.es) o abre la app oficial ya instalada.","Si es de un familiar con número nuevo: llámale a su número de siempre y pregúntale algo que solo él sepa.","Haz captura del mensaje y bórralo / bloquea el remitente."],
+urgent:["🚨 Llama YA a tu banco por el número oficial (el de tu tarjeta o su app): pide bloquear tarjeta/cuenta y revisar movimientos.","Cambia tus contraseñas desde la app/web oficial, nunca desde el enlace del mensaje.","Llama gratis al 017 (INCIBE, 8:00–23:00) y, si perdiste dinero, denuncia en Mossos/Policía con las capturas."],
+rules:["Tu banco NUNCA te pide claves ni códigos por SMS, correo o llamada. Si te los piden, es estafa. (Banco de España)","Correos nunca te pide pagar por SMS/email para entregar un paquete. La DGT no manda multas por SMS/email: van por correo postal o Dirección Electrónica Vial. Hacienda nunca pide datos ni cuentas por SMS/email.","Urgencia = alarma. «Ahora mismo», «último aviso», «cuenta bloqueada»: para, respira, verifica.","El enlace manda: si dice Correos pero la web no es correos.es (o DGT y no es dgt.es), no entres.","Nadie serio te pide pagar con Bizum, tarjeta regalo o cripto para «desbloquear» nada."],
+sig:{has_link:"Lleva un enlace: las estafas casi siempre quieren que pulses.",shortener:"Enlace acortado: esconde a dónde vas de verdad.",risky_tld:"Dominio raro, de los que se usan mucho para webs falsas.",ip_link:"Enlace con números (IP) en vez de nombre: muy sospechoso.",many_hyphens:"Dominio con muchos guiones, típico de webs que imitan a otra.",punycode:"Dominio disfrazado con caracteres especiales.",lookalike:"¡Imita a una marca oficial pero NO es su web oficial!",brand_unofficial_link:"Habla de una entidad oficial pero el enlace no es su web oficial.",brand_via_message:"Una entidad oficial escribiéndote por mensaje: verifica por su canal oficial.",urgency:"Prisa y urgencia para que no pienses.",threat:"Amenaza: bloqueo, multa o embargo si no actúas ya.",asks_code:"Te pide un código o contraseña. Ningún banco ni organismo serio lo hace.",asks_payment:"Te pide pagar. Para y verifica antes de soltar un euro.",small_fee:"Pago pequeño «de aduana/entrega»: el truco clásico para robar tu tarjeta.",prize:"Premio o regalo que no esperabas: casi siempre es cebo.",personal_data:"Te pide datos personales o bancarios.",family_impersonation:"«Mamá/papá, soy yo» con número nuevo: estafa familiar clásica. Llama a su número de siempre.",investment:"Inversión con beneficio garantizado: no existe.",job_task:"Trabajo fácil ganando mucho al día: cebo clásico.",refund_bait:"Devolución pendiente que no esperabas: cebo para robar datos.",secrecy:"Te pide secreto o que no llames a la oficina: mala señal.",generic_greeting:"Saludo genérico («estimado cliente»): no saben ni tu nombre.",foreign_sender:"Remitente con prefijo extranjero para algo supuestamente español.",clicked:"Ya pulsaste el enlace: no escribas nada en esa web y ciérrala.",entered_data:"Ya diste datos/claves/código: actúa ya con tu banco (abajo).",paid:"Ya pagaste: llama ya a tu banco para intentar parar/recuperar el pago."}},
+ca:{title:"Estafa",title2:"o no?",sub:"Enganxa aquell SMS, WhatsApp o correu que et fa mala olor. T'ensenyem els senyals d'estafa, un per un, i què fer ara.",p1:"res no puja a internet",p2:"Sense registre · Gratis",try:"Prova-ho en 30 segons",trySub:"Toca un exemple (inventat, basat en estafes reals) o enganxa el teu missatge:",msgLabel:"El missatge sospitós",senderLabel:"Qui l'envia? (número o correu, si ho saps)",channelLabel:"Per on va arribar?",c1:"Ja vaig prémer l'enllaç",c2:"Ja vaig escriure dades, claus o un codi",c3:"Ja vaig pagar o fer una transferència/Bizum",go:"🔍 Comprovar el missatge",privacy:"🔒 Privadesa de veritat: l'anàlisi passa només al teu navegador. No enviem, guardem ni veiem el teu missatge. Pots provar-ho en mode avió.",signalsH:"Senyals que hem vist",doH:"Què fer ara",copy:"📋 Copiar resum per enviar a un familiar",rulesH:"Les 5 regles que paren gairebé totes les estafes",helpH:"Ajuda oficial i gratuïta",help2:"Si vas donar targeta/claus o vas pagar: truca JA al teu banc pel número oficial de la targeta o l'app, demana bloquejar i canviar claus.",help3:"Si vas perdre diners: denuncia als Mossos d'Esquadra / Policia Nacional / Guàrdia Civil i guarda captures del missatge.",honestH:"Honestedat",honest:"Això no és un veredicte màgic: és un detector de senyals coneguts. Si no en veu, no vol dir «segur al 100%»: verifica sempre pel canal oficial. Ja existeixen ajudes oficials (INCIBE 017, verificador de Correos, assistent de l'Agència de Ciberseguretat); la capa d'aquesta eina és analitzar sense pujar el missatge, en llenguatge simple i CA/ES/EN.",madeBy:"Fet per Abdullah Fasih, Barcelona.",foot:"Sense registre · Sense pujar dades · Codi obert",
+levels:{high:"🚨 Molt probablement ESTAFA",medium:"⚠️ Sospitós: no segueixis sense verificar",low:"🟡 Pocs senyals, però verifica igual",minimal:"🟢 Sense senyals clars detectats"},
+score:function(s){return "Risc estimat: "+s+"/100 segons els senyals del text. No és una certesa: és una alarma per aturar-se i verificar."},
+noSig:"No hem vist senyals coneguts en aquest text. Tot i així, si et demanen diners, codis o dades, atura't i verifica pel canal oficial.",
+actions:["NO premis l'enllaç ni truquis al número del missatge.","Entra tu escrivint la web oficial (correos.es, dgt.es, sede.agenciatributaria.gob.es) o obre l'app oficial ja instal·lada.","Si és d'un familiar amb número nou: truca-li al número de sempre i pregunta-li una cosa que només ell sàpiga.","Fes captura del missatge i esborra'l / bloqueja el remitent."],
+urgent:["🚨 Truca JA al teu banc pel número oficial: demana bloquejar targeta/compte i revisar moviments.","Canvia les contrasenyes des de l'app/web oficial, mai des de l'enllaç del missatge.","Truca gratis al 017 (INCIBE, 8:00–23:00) i, si vas perdre diners, denuncia als Mossos/Policia amb les captures."],
+rules:["El teu banc MAI et demana claus ni codis per SMS, correu o trucada. Si te'ls demanen, és estafa. (Banc d'Espanya)","Correos mai et demana pagar per SMS/email per lliurar un paquet. La DGT no envia multes per SMS/email. Hisenda mai demana dades ni comptes per SMS/email.","Urgència = alarma. «Ara mateix», «últim avís», «compte bloquejat»: atura't, respira, verifica.","L'enllaç mana: si diu Correos però la web no és correos.es, no hi entris.","Ningú seriós et demana pagar amb Bizum, targeta regal o cripto per «desbloquejar» res."],
+sig:{has_link:"Porta un enllaç: les estafes gairebé sempre volen que premis.",shortener:"Enllaç escurçat: amaga on vas de veritat.",risky_tld:"Domini rar, dels que s'usen molt per a webs falses.",ip_link:"Enllaç amb números (IP) en lloc de nom: molt sospitós.",many_hyphens:"Domini amb molts guionets, típic de webs que imiten una altra.",punycode:"Domini disfressat amb caràcters especials.",lookalike:"Imita una marca oficial però NO és la seva web oficial!",brand_unofficial_link:"Parla d'una entitat oficial però l'enllaç no és la seva web oficial.",brand_via_message:"Una entitat oficial escrivint-te per missatge: verifica pel seu canal oficial.",urgency:"Pressa i urgència perquè no pensis.",threat:"Amenaçada: bloqueig, multa o embargament si no actues ja.",asks_code:"Et demana un codi o contrasenya. Cap banc ni organisme seriós ho fa.",asks_payment:"Et demana pagar. Atura't i verifica abans de deixar anar un euro.",small_fee:"Pagament petit «de duana/lliurament»: el truc clàssic per robar la targeta.",prize:"Premi o regal que no esperaves: gairebé sempre és esquer.",personal_data:"Et demana dades personals o bancàries.",family_impersonation:"«Mama/papa, sóc jo» amb número nou: estafa familiar clàssica.",investment:"Inversió amb benefici garantit: no existeix.",job_task:"Feina fàcil guanyant molt al dia: esquer clàssic.",refund_bait:"Devolució pendent que no esperaves: esquer per robar dades.",secrecy:"Et demana secret o que no truquis a l'oficina: mal senyal.",generic_greeting:"Salutació genèrica: ni saben el teu nom.",foreign_sender:"Remitent amb prefix estranger per a una cosa suposadament espanyola.",clicked:"Ja vas prémer l'enllaç: no escriguis res en aquella web i tanca-la.",entered_data:"Ja vas donar dades/claus/codi: actua ja amb el teu banc (a sota).",paid:"Ja vas pagar: truca ja al teu banc per intentar aturar/recuperar el pagament."}},
+en:{title:"Scam",title2:"or not?",sub:"Paste that SMS, WhatsApp or email that smells wrong. We show you the scam signals, one by one, and what to do now.",p1:"nothing is uploaded",p2:"No sign-up · Free",try:"Try it in 30 seconds",trySub:"Tap an example (made up, based on real scams) or paste your message:",msgLabel:"The suspicious message",senderLabel:"Who sent it? (number or email, if you know)",channelLabel:"Where did it arrive?",c1:"I already tapped the link",c2:"I already entered data, passwords or a code",c3:"I already paid or sent a transfer/Bizum",go:"🔍 Check the message",privacy:"🔒 Real privacy: analysis happens only in your browser. We never send, store or see your message. Try it in airplane mode.",signalsH:"Signals we found",doH:"What to do now",copy:"📋 Copy a summary to send to family",rulesH:"The 5 rules that stop almost every scam",helpH:"Official free help (Spain)",help2:"If you gave card/passwords or paid: call your bank NOW on the official number on your card or its app, ask to block and change passwords.",help3:"If you lost money: report to Mossos d'Esquadra / Policía Nacional / Guardia Civil and keep screenshots.",honestH:"Honesty",honest:"This is not a magic verdict: it detects known signals (fake links, urgency, asking for codes or payments…). No signals does not mean 100% safe: always verify via the official channel. Official help already exists (INCIBE 017, Correos verifier, Catalan Cybersecurity Agency assistant); this tool's layer is analysing without uploading your message, in plain language, CA/ES/EN.",madeBy:"Made by Abdullah Fasih, Barcelona.",foot:"No sign-up · No data uploaded · Open source",
+levels:{high:"🚨 Very likely a SCAM",medium:"⚠️ Suspicious: do not continue without verifying",low:"🟡 Few signals, but verify anyway",minimal:"🟢 No clear signals detected"},
+score:function(s){return "Estimated risk: "+s+"/100 from the signals in the text. Not a certainty: an alarm to stop and verify."},
+noSig:"We found no known signals in this text. Still, if it asks for money, codes or data, stop and verify via the official channel.",
+actions:["Do NOT tap the link or call the number in the message.","Type the official website yourself (correos.es, dgt.es, sede.agenciatributaria.gob.es) or open the official app already installed.","If it claims to be family with a new number: call their usual number and ask something only they know.","Screenshot the message, then delete it / block the sender."],
+urgent:["🚨 Call your bank NOW on the official number (on your card or its app): block card/account and review movements.","Change passwords from the official app/website, never from the message link.","Call 017 free (INCIBE, 8:00–23:00) and, if you lost money, report to Mossos/Police with screenshots."],
+rules:["Your bank NEVER asks for passwords or codes by SMS, email or call. If they ask, it is a scam. (Banco de España)","Correos never asks you to pay by SMS/email to deliver a parcel. DGT does not send fines by SMS/email. Hacienda (tax agency) never asks for data or accounts by SMS/email.","Urgency = alarm. 'Right now', 'last warning', 'account blocked': stop, breathe, verify.","The link decides: if it says Correos but the site is not correos.es, do not enter.","Nobody legitimate asks you to pay by Bizum, gift card or crypto to 'unlock' anything."],
+sig:{has_link:"It contains a link: scams almost always want you to tap.",shortener:"Shortened link: hides where you really go.",risky_tld:"Unusual domain, often used for fake websites.",ip_link:"Link with numbers (IP) instead of a name: very suspicious.",many_hyphens:"Domain with many hyphens, typical of imitation websites.",punycode:"Domain disguised with special characters.",lookalike:"It imitates an official brand but is NOT its official website!",brand_unofficial_link:"It mentions an official body but the link is not its official website.",brand_via_message:"An official body messaging you: verify via its official channel.",urgency:"Rush and urgency so you do not think.",threat:"Threat: blocking, fine or seizure if you do not act now.",asks_code:"It asks for a code or password. No serious bank or agency does that.",asks_payment:"It asks you to pay. Stop and verify before paying a cent.",small_fee:"Small 'customs/delivery' fee: the classic card-stealing trick.",prize:"Unexpected prize or gift: almost always bait.",personal_data:"It asks for personal or banking data.",family_impersonation:"'Mum/dad, it's me' from a new number: classic family scam. Call their usual number.",investment:"Investment with guaranteed profit: does not exist.",job_task:"Easy job earning lots per day: classic bait.",refund_bait:"Unexpected pending refund: bait to steal data.",secrecy:"It asks for secrecy or not to call the office: bad sign.",generic_greeting:"Generic greeting ('dear customer'): they do not even know your name.",foreign_sender:"Foreign-prefix sender for something supposedly Spanish.",clicked:"You already tapped the link: enter nothing on that site and close it.",entered_data:"You already gave data/passwords/code: act now with your bank (below).",paid:"You already paid: call your bank now to try to stop/recover the payment."}}
+};
+var lang="es", lastSummary="";
+var EXAMPLES={
+correos:"Correos: su paquete esta retenido. Pague 2,99€ de gastos de aduana hoy mismo para entregarlo: https://correos-entrega-paquete.top/pagar",
+dgt:"DGT: Tiene una multa pendiente. Ultimo aviso: pague ahora con descuento o recibira un recargo: https://dgt-multas-pago.xyz",
+banco:"BBVA: Detectamos un acceso sospechoso. Su cuenta sera bloqueada en 24h. Verifique su identidad y escriba el codigo de verificacion aqui: https://bbva-seguridad-clientes.online",
+hijo:"Hola mama, soy yo. Se me ha roto el movil y este es mi nuevo numero. Necesito que me hagas un Bizum urgente de 480€ para pagar una factura, no se lo digas a nadie porfa",
+hacienda:"Agencia Tributaria: tiene una devolucion pendiente de 411,00€. Reclama tu reembolso actualizando tus datos bancarios: https://aeat-devolucion-hacienda.click",
+ok:"Hola, soy Marta de la biblioteca. Tu reserva del libro ya esta disponible para recoger hasta el viernes. Gracias."};
+function setLang(l){lang=l;document.documentElement.lang=l;
+document.querySelectorAll("[data-i]").forEach(function(el){var k=el.getAttribute("data-i");if(I18N[l][k])el.textContent=I18N[l][k];});
+document.querySelectorAll(".langs button[data-lang]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===l);});
+document.getElementById("rules").innerHTML=I18N[l].rules.map(function(r){return "<li>"+r+"</li>";}).join("");
+}
+document.querySelectorAll(".langs button[data-lang]").forEach(function(b){b.onclick=function(){setLang(b.getAttribute("data-lang"));};});
+document.getElementById("bigBtn").onclick=function(){document.body.classList.toggle("big");};
+document.querySelectorAll("[data-ex]").forEach(function(b){b.onclick=function(){
+document.getElementById("msg").value=EXAMPLES[b.getAttribute("data-ex")];
+document.getElementById("channel").value=b.getAttribute("data-ex")==="hijo"?"whatsapp":"sms";
+document.getElementById("sender").value="";run();};});
+function run(){
+var r=window.ScamAnalyzer.analyze({text:document.getElementById("msg").value,sender:document.getElementById("sender").value,channel:document.getElementById("channel").value,clicked:document.getElementById("clicked").checked,enteredData:document.getElementById("entered").checked,paid:document.getElementById("paid").checked});
+var d=I18N[lang],box=document.getElementById("result");box.style.display="block";
+document.getElementById("level").textContent=d.levels[r.level];
+var bar=document.getElementById("bar");bar.style.width=r.score+"%";
+bar.style.background=r.level==="high"?"var(--red)":r.level==="medium"?"var(--amber)":"var(--green)";
+document.getElementById("scoreLine").textContent=d.score(r.score);
+document.getElementById("signals").innerHTML=r.signals.length?r.signals.map(function(s){
+return '<div class="sig"><b>+'+s.points+'</b> '+(d.sig[s.id]||s.id)+'</div>';}).join(""):"<p>"+d.noSig+"</p>";
+var urgent=document.getElementById("entered").checked||document.getElementById("paid").checked;
+var acts=(urgent?d.urgent:[]).concat(d.actions);
+document.getElementById("actions").innerHTML=acts.map(function(a){return "<li>"+a+"</li>";}).join("");
+lastSummary=d.levels[r.level]+" ("+r.score+"/100)\n"+r.signals.map(function(s){return "- "+(d.sig[s.id]||s.id);}).join("\n")+"\n"+acts.join("\n")+"\n¿Estafa o no? https://socabdul.github.io/estafa-o-no/ · Ayuda gratis INCIBE 017";
+box.scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("go").onclick=run;
+document.getElementById("copyBtn").onclick=function(){
+if(navigator.clipboard&&lastSummary)navigator.clipboard.writeText(lastSummary).then(function(){document.getElementById("copied").textContent="✓";});};
+setLang("es");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=1").catch(function(){});
+</script></body></html>
